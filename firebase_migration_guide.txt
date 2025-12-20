@@ -1,0 +1,227 @@
+دليل التحويل من SQLite إلى Firebase Firestore
+===========================================
+
+هذا الدليل يوضح كيفية تحويل قاعدة البيانات SQLite إلى Firebase Firestore
+بناءً على هيكل قاعدة البيانات في database_helper.dart
+
+=================================
+جدول SQLite: products
+=================================
+الحقول:
+- id: INTEGER (PRIMARY KEY, AUTOINCREMENT)
+- price: REAL (NOT NULL)
+- title: TEXT (NOT NULL)
+- subTitle: TEXT (NOT NULL)
+- description: TEXT (NOT NULL)
+- image: TEXT (NOT NULL)
+- category: TEXT (NOT NULL, DEFAULT 'الإلكترونيات')
+- category_id: INTEGER
+
+التحويل إلى Firestore:
+• Collection name: "products"
+• Document structure:
+  {
+    "title": "string",
+    "subTitle": "string",
+    "price": "number",
+    "description": "string",
+    "imageUrl": "string", // سيتم تحويله لرابط بعد رفع الصور
+    "categoryName": "string", // الاسم القديم
+    "categoryId": "string", // ID القسم كـ string
+    "createdAt": "timestamp"
+  }
+• ملاحظات:
+  - لا حاجة لـ id منفصل، استخدم Document ID التلقائي
+  - categoryId سيخزن كـ string مع ID القسم من categories collection
+
+=================================
+جدول SQLite: users
+=================================
+الحقول:
+- id: INTEGER (PRIMARY KEY, AUTOINCREMENT)
+- name: TEXT (NOT NULL)
+- email: TEXT (NOT NULL, UNIQUE)
+- password: TEXT (NOT NULL)
+- role: TEXT (NOT NULL)
+
+التحويل إلى Firestore:
+• Collection name: "users"
+• Document structure:
+  {
+    "name": "string",
+    "email": "string",
+    "password": "string", // ملاحظة: في الإنتاج، استخدم Firebase Auth
+    "role": "string",
+    "createdAt": "timestamp"
+  }
+• ملاحظات:
+  - استخدم Document ID كـ userId
+  - للإنتاج، استخدم Firebase Authentication بدلاً من تخزين كلمة المرور
+
+=================================
+جدول SQLite: ads
+=================================
+الحقول:
+- id: INTEGER (PRIMARY KEY, AUTOINCREMENT)
+- title: TEXT (NOT NULL)
+- description: TEXT (NOT NULL)
+- imagePath: TEXT
+- duration: INTEGER (NOT NULL)
+
+التحويل إلى Firestore:
+• Collection name: "ads"
+• Document structure:
+  {
+    "title": "string",
+    "description": "string",
+    "imageUrl": "string",
+    "duration": "number",
+    "createdAt": "timestamp"
+  }
+• ملاحظات:
+  - imagePath سيصبح imageUrl بعد رفع الصور
+
+=================================
+جدول SQLite: offers
+=================================
+الحقول:
+- id: INTEGER (PRIMARY KEY, AUTOINCREMENT)
+- title: TEXT (NOT NULL)
+- description: TEXT (NOT NULL)
+- discountPercent: REAL (NOT NULL)
+- productId: INTEGER
+- duration: INTEGER (NOT NULL)
+- image: TEXT
+
+التحويل إلى Firestore:
+• Collection name: "offers"
+• Document structure:
+  {
+    "title": "string",
+    "description": "string",
+    "discountPercent": "number",
+    "productId": "string", // ID المنتج كـ string
+    "duration": "number",
+    "imageUrl": "string",
+    "createdAt": "timestamp"
+  }
+• ملاحظات:
+  - productId سيحتوي على Document ID من products collection
+
+=================================
+جدول SQLite: discounts
+=================================
+الحقول:
+- id: INTEGER (PRIMARY KEY, AUTOINCREMENT)
+- title: TEXT (NOT NULL)
+- description: TEXT (NOT NULL)
+- discountPercent: REAL (NOT NULL)
+- code: TEXT (NOT NULL)
+- image: TEXT
+
+التحويل إلى Firestore:
+• Collection name: "discounts"
+• Document structure:
+  {
+    "title": "string",
+    "description": "string",
+    "discountPercent": "number",
+    "code": "string",
+    "imageUrl": "string",
+    "createdAt": "timestamp"
+  }
+• ملاحظات:
+  - image سيصبح imageUrl بعد رفع الصور
+
+=================================
+جدول SQLite: categories
+=================================
+الحقول:
+- id: INTEGER (PRIMARY KEY, AUTOINCREMENT)
+- name: TEXT (NOT NULL)
+- image: TEXT
+- isActive: INTEGER (DEFAULT 1)
+
+التحويل إلى Firestore:
+• Collection name: "categories"
+• Document structure:
+  {
+    "name": "string",
+    "imageUrl": "string",
+    "isActive": "boolean",
+    "createdAt": "timestamp"
+  }
+• ملاحظات:
+  - isActive من INTEGER إلى boolean
+  - image سيصبح imageUrl
+
+=================================
+تعليمات إنشاء Collections في Firebase Console
+=================================
+
+1. اذهب إلى Firebase Console: https://console.firebase.google.com/
+2. اختر مشروعك
+3. في الشريط الجانبي، انقر على "Firestore Database"
+4. انقر على "Create database"
+5. اختر "Start in test mode" أو "Start in production mode"
+6. اختر موقع قاعدة البيانات (مثل: asia-southeast1)
+7. بعد إنشاء قاعدة البيانات، ستظهر صفحة Firestore
+8. لإضافة Collection جديدة:
+   - انقر على "Start collection"
+   - أدخل اسم الـ Collection (مثل: products)
+   - انقر على "Next"
+   - أضف المستند الأول مع الحقول المطلوبة
+   - انقر على "Save"
+
+=================================
+نموذج بيانات أولية مقترح
+=================================
+
+Categories Collection:
+{
+  "name": "الإلكترونيات",
+  "imageUrl": "https://example.com/electronics.jpg",
+  "isActive": true,
+  "createdAt": "2024-01-01T00:00:00Z"
+}
+
+Products Collection:
+{
+  "title": "سماعات لاسلكية",
+  "subTitle": "جودة صوت عالية",
+  "price": 59.0,
+  "description": "وصف المنتج...",
+  "imageUrl": "https://example.com/headphones.jpg",
+  "categoryId": "category_doc_id",
+  "createdAt": "2024-01-01T00:00:00Z"
+}
+
+Users Collection:
+{
+  "name": "أدمن",
+  "email": "admin@example.com",
+  "password": "hashed_password",
+  "role": "admin",
+  "createdAt": "2024-01-01T00:00:00Z"
+}
+
+=================================
+خطوات التحويل العامة
+=================================
+
+1. إنشاء Firebase project وتفعيل Firestore
+2. إنشاء Firebase Storage للصور
+3. رفع الصور من assets/ إلى Storage واحصل على روابطها
+4. تحويل البيانات من JSON إلى Firestore documents
+5. تحديث التطبيق لاستخدام Firestore بدلاً من SQLite
+6. اختبار التطبيق مع البيانات الجديدة
+
+=================================
+ملاحظات مهمة
+=================================
+
+- Firebase لا يدعم AUTOINCREMENT، استخدم Document ID التلقائي
+- العلاقات تتم عبر Document ID بدلاً من foreign keys
+- استخدم Firebase Auth للمستخدمين في الإنتاج
+- أضف فهرسة للحقول التي تحتاج بحث (مثل email في users)
+- استخدم Security Rules لحماية البيانات

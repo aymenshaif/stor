@@ -1,0 +1,57 @@
+name: aymen
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  
+  # الحزم الأساسية
+  cupertino_icons: ^1.0.2
+  firebase_core: ^4.1.0
+  cloud_firestore: ^6.0.1  
+  sqflite: ^2.3.0
+  path: ^1.8.3
+  path_provider: ^2.0.14
+  image_picker: ^1.2.0
+  file_picker: ^10.3.0
+  
+  # الحزم الإضافية
+  intl: ^0.20.2
+  google_fonts: ^6.2.1
+  sqflite_common_ffi: ^2.3.0  # أضف هذه للحصول على دعم Windows
+
+  # الحزم الجديدة المطلوبة للصفحة الرئيسية
+  carousel_slider: ^5.1.1
+  flutter_animate: ^4.0.0
+  cached_network_image: ^3.2.3
+  get: ^4.7.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_localizations:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/images/store/
+    - assets/images/  # يمكنك إضافة المجلد الرئيسي ليشمل جميع الصور
+    - assets/images/img_static/
+
+  # إذا كنت تريد إضافة خطوط مخصصة (اختياري)
+  # fonts:
+  #   - family: CustomFont
+  #     fonts:
+  #       - asset: assets/fonts/CustomFont-Regular.ttf
+  #       - asset: assets/fonts/CustomFont-Bold.ttf
+  #         weight: 700
