@@ -6,6 +6,7 @@ import 'package:carousel_slider/carousel_slider.dart' as carousel_slider;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:path/path.dart';
 import '../constanes/constans.dart';
 import '../models/product.dart';
 import '../models/category.dart';
@@ -69,7 +70,7 @@ class HomeScreen extends GetView<HomeController> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: kBackgroundColor,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         drawer: _buildModernDrawer(context),
         appBar: _buildAppBar(),
         body: SafeArea(
@@ -98,7 +99,7 @@ class HomeScreen extends GetView<HomeController> {
 
                 // News & Promotions
                 SliverToBoxAdapter(
-                  child: _buildNewsSection().animate().fadeIn(duration: 1600.ms, delay: 800.ms).slideY(begin: 0.2, end: 0),
+                  child: _buildNewsSection(context).animate().fadeIn(duration: 1600.ms, delay: 800.ms).slideY(begin: 0.2, end: 0),
                 ),
 
                 // Footer
@@ -924,7 +925,7 @@ class HomeScreen extends GetView<HomeController> {
                         margin: const EdgeInsets.only(left: 12),
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                         decoration: BoxDecoration(
-                          color: isSelected ? kPrimaryColor : Colors.white,
+                          color: isSelected ? kPrimaryColor : Theme.of(context).cardColor,
                           borderRadius: BorderRadius.circular(25),
                           border: Border.all(
                             color: isSelected ? kPrimaryColor : kTextLightColor.withOpacity(0.3),
@@ -1017,7 +1018,7 @@ class HomeScreen extends GetView<HomeController> {
                       },
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: Theme.of(context).cardColor,
                           borderRadius: BorderRadius.circular(15),
                           boxShadow: [
                             BoxShadow(
@@ -1140,7 +1141,7 @@ child: Builder(
 
 
 
-  Widget _buildNewsSection() {
+  Widget _buildNewsSection(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 20),
       child: Column(
@@ -1162,7 +1163,7 @@ child: Builder(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(15),
               boxShadow: [
                 BoxShadow(

@@ -14,6 +14,7 @@ class SettingsService extends GetxService {
   late SharedPreferences _prefs;
 
   final Rx<ThemeModeOption> themeModeOption = ThemeModeOption.dark.obs;
+  final RxBool isDarkMode = false.obs;
   final RxString localeCode = 'ar'.obs;
 
   Future<SettingsService> init() async {
@@ -25,6 +26,9 @@ class SettingsService extends GetxService {
       (e) => e.toString() == savedTheme,
       orElse: () => ThemeModeOption.dark,
     );
+
+    // Load saved isDarkMode
+    isDarkMode.value = _prefs.getBool('isDarkMode') ?? false;
 
     // Load saved locale
     localeCode.value = _prefs.getString('localeCode') ?? 'ar';
@@ -41,6 +45,12 @@ class SettingsService extends GetxService {
     Get.changeThemeMode(themeMode);
   }
 
+  Future<void> saveTheme(bool isDark) async {
+    isDarkMode.value = isDark;
+    await _prefs.setBool('isDarkMode', isDark);
+    Get.changeThemeMode(isDark ? ThemeMode.dark : ThemeMode.light);
+  }
+
   Future<void> saveLocale(String code) async {
     localeCode.value = code;
     await _prefs.setString('localeCode', code);
@@ -49,13 +59,10 @@ class SettingsService extends GetxService {
   String getLocale() => localeCode.value;
 
   ThemeMode get themeMode {
-    switch (themeModeOption.value) {
-      case ThemeModeOption.system:
-        return ThemeMode.system;
-      case ThemeModeOption.light:
-        return ThemeMode.light;
-      case ThemeModeOption.dark:
-        return ThemeMode.dark;
+    if (themeModeOption.value == ThemeModeOption.system) {
+      return ThemeMode.system;
+    } else {
+      return isDarkMode.value ? ThemeMode.dark : ThemeMode.light;
     }
   }
 
