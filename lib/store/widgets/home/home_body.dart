@@ -84,7 +84,7 @@ class HomeBody extends StatelessWidget {
                           itemIndex: index,
                           prodect: product,
                           prass: () {
-                            Navigator.push(context, MaterialPageRoute(builder: (context) => DetalesScreen(prodect: product)));
+                            Get.to(() => DetalesScreen(prodect: product)); // Replaced Navigator.push with Get.to() for GetX navigation
                           },
                         ).animate().fadeIn(duration: 600.ms, delay: (index * 100).ms).slideY(begin: 0.2, end: 0);
                       },

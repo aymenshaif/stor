@@ -24,8 +24,9 @@ dependencies:
   
   # الحزم الإضافية
   intl: ^0.20.2
-  google_fonts: ^6.2.1
+  google_fonts: ^6.3.3
   sqflite_common_ffi: ^2.3.0  # أضف هذه للحصول على دعم Windows
+  shared_preferences: ^2.2.2
 
   # الحزم الجديدة المطلوبة للصفحة الرئيسية
   carousel_slider: ^5.1.1

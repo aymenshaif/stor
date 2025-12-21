@@ -5,6 +5,7 @@ import 'admin_categories_controller.dart';
 import 'offer_controller.dart';
 import 'add_product_controller.dart';
 import 'select_product_controller.dart';
+import '../localization/locale_controller.dart';
 
 class AppBindings extends Bindings {
   @override
@@ -16,5 +17,6 @@ class AppBindings extends Bindings {
     Get.lazyPut<OfferController>(() => OfferController());
     Get.lazyPut<AddProductController>(() => AddProductController());
     Get.lazyPut<SelectProductController>(() => SelectProductController());
+    Get.lazyPut<LocaleController>(() => LocaleController());
   }
 }

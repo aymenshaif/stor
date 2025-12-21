@@ -11,25 +11,21 @@ import '../models/product.dart';
 import '../models/category.dart';
 import '../database/database_helper_merged.dart';
 import '../controllers/home_controller.dart';
+import '../localization/locale_controller.dart';
 import 'detales_screen.dart';
 import 'home_screen_store.dart'; // For navigation to products
 import 'login_screen.dart';
 import 'register_screen.dart';
 import '../services/auth_service.dart';
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
-
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
-  late final carousel_slider.CarouselSliderController _carouselController;
-  late AnimationController _fadeController;
-  late Animation<double> _fadeAnimation;
+// Converted to StatelessWidget, removed StatefulWidget and TickerProviderStateMixin, animation logic moved to HomeController
+class HomeScreen extends StatelessWidget {
+  HomeScreen({super.key});
 
   final HomeController _homeCtrl = Get.find<HomeController>();
+  final LocaleController _localeCtrl = Get.find<LocaleController>();
+
+  final carousel_slider.CarouselSliderController _carouselController = carousel_slider.CarouselSliderController();
 
   final List<Map<String, dynamic>> _banners = [
     {
@@ -69,33 +65,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     },
   ];
 
-  List<Product> _featuredProducts = [];
-  bool _isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _carouselController = carousel_slider.CarouselSliderController();
-    _fadeController = AnimationController(
-      duration: const Duration(milliseconds: 1000),
-      vsync: this,
-    );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
-    );
-    _fadeController.forward();
-    // Load data via GetX controller
-    _homeCtrl.loadFeaturedProducts();
-    _homeCtrl.loadCategories();
-  }
-
   // Data loading moved to HomeController
-
-  @override
-  void dispose() {
-    _fadeController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,9 +76,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         drawer: _buildModernDrawer(context),
         appBar: _buildAppBar(),
         body: SafeArea(
-          child: FadeTransition(
-            opacity: _fadeAnimation,
-            child: CustomScrollView(
+          child: CustomScrollView(
               slivers: [
                 // Banner Slider
                 SliverToBoxAdapter(
@@ -118,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
                 // Offers Section
                 SliverToBoxAdapter(
-                  child: _buildOffersSection().animate().fadeIn(duration: 1000.ms, delay: 200.ms).slideY(begin: 0.2, end: 0),
+                  child: _buildOffersSection(context).animate().fadeIn(duration: 1000.ms, delay: 200.ms).slideY(begin: 0.2, end: 0),
                 ),
 
                 // Categories Tabs
@@ -128,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
                 // Featured Products
                 SliverToBoxAdapter(
-                  child: _buildFeaturedProducts().animate().fadeIn(duration: 1400.ms, delay: 600.ms).slideY(begin: 0.2, end: 0),
+                  child: _buildFeaturedProducts(context).animate().fadeIn(duration: 1400.ms, delay: 600.ms).slideY(begin: 0.2, end: 0),
                 ),
 
                 // News & Promotions
@@ -144,8 +112,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             ),
           ),
         ),
-      ),
-    );
+      );
+   
   }
 
   PreferredSizeWidget _buildAppBar() {
@@ -431,6 +399,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       onTap: () => Navigator.pop(context),
                     ),
                     _buildDrawerItem(
+                      icon: Icons.language_rounded,
+                      title: 'language'.tr,
+                      onTap: () {
+                        Navigator.pop(context);
+                        _localeCtrl.changeLanguage(_localeCtrl.isArabic ? 'en' : 'ar');
+                      },
+                    ),
+                    _buildDrawerItem(
                       icon: Icons.notifications_rounded,
                       title: 'الإشعارات',
                       onTap: () => Navigator.pop(context),
@@ -488,7 +464,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                           // Refresh the screen
                           Navigator.pushReplacement(
                             context,
-                            MaterialPageRoute(builder: (context) => const HomeScreen()),
+                            MaterialPageRoute(builder: (context) => HomeScreen()),
                           );
                         },
                         style: ElevatedButton.styleFrom(
@@ -763,7 +739,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildOffersSection() {
+  Widget _buildOffersSection(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 20),
       child: Column(
@@ -969,7 +945,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
 
 
- Widget _buildFeaturedProducts() {
+ Widget _buildFeaturedProducts(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 20),
       child: Column(

@@ -15,6 +15,8 @@ import 'store/screens/home_screen.dart';
 import 'store/screens/home_screen_store.dart';
 import 'store/database/database_helper.dart';
 import 'store/database/export_data.dart';
+import 'store/localization/app_translations.dart';
+import 'store/localization/locale_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +42,8 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
+    final localeController = Get.find<LocaleController>();
+    return Obx(() => GetMaterialApp(
       initialBinding: AppBindings(),
       title: "Store App",
       theme: ThemeData(
@@ -48,6 +51,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: kPrimaryColor),
         primaryColor: kPrimaryColor,
       ),
+      translations: AppTranslations(),
       localizationsDelegates: [
         GlobalCupertinoLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
@@ -58,8 +62,9 @@ class MyApp extends StatelessWidget {
         Locale('en'),
         Locale('ar'),
       ],
-      locale: const Locale('ar'),
+      locale: localeController.currentLocale.value,
+      fallbackLocale: const Locale('ar'),
       home: HomeScreen(),
-    );
+    ));
   }
 }

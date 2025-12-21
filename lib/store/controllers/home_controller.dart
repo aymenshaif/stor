@@ -4,7 +4,13 @@ import '../models/category.dart';
 import '../models/product.dart';
 import '../database/database_helper_merged.dart';
 
-class HomeController extends GetxController {
+// Added GetSingleTickerProviderStateMixin to handle AnimationController for fade animation, moved from HomeScreen StatefulWidget
+class HomeController extends GetxController with GetSingleTickerProviderStateMixin {
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
+
+  // Getter to access fade animation from HomeScreen
+  Animation<double> get fadeAnimation => _fadeAnimation;
   final currentBannerIndex = 0.obs;
   final selectedCategoryIndex = 0.obs;
   final categories = <Category>[].obs;
@@ -95,7 +101,22 @@ class HomeController extends GetxController {
   }
 
   @override
+  void onInit() {
+    super.onInit();
+    // Initialize AnimationController and Animation for fade effect, moved from HomeScreen
+    _fadeController = AnimationController(
+      duration: const Duration(milliseconds: 1000),
+      vsync: this,
+    );
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
+    );
+    _fadeController.forward(); // Start the animation
+  }
+
+  @override
   void onClose() {
+    _fadeController.dispose(); // Dispose animation controller
     searchController.dispose();
     super.onClose();
   }
