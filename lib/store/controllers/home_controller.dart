@@ -112,6 +112,10 @@ class HomeController extends GetxController with GetSingleTickerProviderStateMix
       CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
     );
     _fadeController.forward(); // Start the animation
+
+    // Load initial data
+    loadCategories();
+    loadFeaturedProducts();
   }
 
   @override

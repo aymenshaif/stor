@@ -14,10 +14,13 @@ class SettingsService extends GetxService {
     _prefs = await SharedPreferences.getInstance();
 
     // Load saved theme
-    isDarkMode.value = _prefs.getBool('isDarkMode') ?? false;
+    isDarkMode.value = _prefs.getBool('isDarkMode') ?? true;
 
     // Load saved locale
     localeCode.value = _prefs.getString('localeCode') ?? 'ar';
+
+    Get.changeThemeMode(themeMode);
+    Get.updateLocale(locale);
 
     return this;
   }
@@ -36,4 +39,6 @@ class SettingsService extends GetxService {
   String getLocale() => localeCode.value;
 
   ThemeMode get themeMode => isDarkMode.value ? ThemeMode.dark : ThemeMode.light;
+
+  Locale get locale => Locale(localeCode.value);
 }

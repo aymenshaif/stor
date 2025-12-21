@@ -11,19 +11,16 @@ import '../models/product.dart';
 import '../models/category.dart';
 import '../database/database_helper_merged.dart';
 import '../controllers/home_controller.dart';
-import '../localization/locale_controller.dart';
 import 'detales_screen.dart';
 import 'home_screen_store.dart'; // For navigation to products
 import 'login_screen.dart';
 import 'register_screen.dart';
 import '../services/auth_service.dart';
+import '../services/settings_service.dart';
 
-// Converted to StatelessWidget, removed StatefulWidget and TickerProviderStateMixin, animation logic moved to HomeController
-class HomeScreen extends StatelessWidget {
+// Converted to GetView for better dependency management
+class HomeScreen extends GetView<HomeController> {
   HomeScreen({super.key});
-
-  final HomeController _homeCtrl = Get.find<HomeController>();
-  final LocaleController _localeCtrl = Get.find<LocaleController>();
 
   final carousel_slider.CarouselSliderController _carouselController = carousel_slider.CarouselSliderController();
 
@@ -403,7 +400,17 @@ class HomeScreen extends StatelessWidget {
                       title: 'language'.tr,
                       onTap: () {
                         Navigator.pop(context);
-                        _localeCtrl.changeLanguage(_localeCtrl.isArabic ? 'en' : 'ar');
+                        final newCode = SettingsService.to.localeCode.value == 'ar' ? 'en' : 'ar';
+                        SettingsService.to.saveLocale(newCode);
+                      },
+                    ),
+                    _buildDrawerItem(
+                      icon: SettingsService.to.isDarkMode.value ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                      title: SettingsService.to.isDarkMode.value ? 'light_mode'.tr : 'dark_mode'.tr,
+                      onTap: () {
+                        Navigator.pop(context);
+                        SettingsService.to.saveTheme(!SettingsService.to.isDarkMode.value);
+                        Get.changeThemeMode(SettingsService.to.themeMode);
                       },
                     ),
                     _buildDrawerItem(
@@ -631,7 +638,7 @@ class HomeScreen extends StatelessWidget {
             autoPlayCurve: Curves.fastOutSlowIn,
             enlargeCenterPage: true,
                 onPageChanged: (index, reason) {
-              _homeCtrl.setBannerIndex(index);
+              controller.setBannerIndex(index);
             },
           ),
           items: _banners.map((banner) {
@@ -727,7 +734,7 @@ class HomeScreen extends StatelessWidget {
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: _homeCtrl.currentBannerIndex.value == entry.key
+                      color: controller.currentBannerIndex.value == entry.key
                           ? kPrimaryColor
                           : kPrimaryColor.withOpacity(0.3),
                     ),
@@ -906,13 +913,13 @@ class HomeScreen extends StatelessWidget {
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: _homeCtrl.categories.length,
+                  itemCount: controller.categories.length,
                   itemBuilder: (context, index) {
-                    final isSelected = _homeCtrl.selectedCategoryIndex.value == index;
+                    final isSelected = controller.selectedCategoryIndex.value == index;
                     return GestureDetector(
                       onTap: () {
-                        _homeCtrl.setSelectedCategoryIndex(index);
-                        Get.to(() => HomeScreenStore(categoryId: _homeCtrl.categories[index].id, categoryName: _homeCtrl.categories[index].name));
+                        controller.setSelectedCategoryIndex(index);
+                        Get.to(() => HomeScreenStore(categoryId: controller.categories[index].id, categoryName: controller.categories[index].name));
                       },
                       child: Container(
                         margin: const EdgeInsets.only(left: 12),
@@ -926,7 +933,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          _homeCtrl.categories[index].name,
+                          controller.categories[index].name,
                           style: GoogleFonts.almarai(
                             fontSize: 14,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
@@ -966,9 +973,9 @@ class HomeScreen extends StatelessWidget {
                 const Spacer(),
                 TextButton(
                   onPressed: () {
-                    final idx = _homeCtrl.selectedCategoryIndex.value;
-                    if (_homeCtrl.categories.isNotEmpty && idx >= 0 && idx < _homeCtrl.categories.length) {
-                      Get.to(() => HomeScreenStore(categoryId: _homeCtrl.categories[idx].id, categoryName: _homeCtrl.categories[idx].name));
+                    final idx = controller.selectedCategoryIndex.value;
+                    if (controller.categories.isNotEmpty && idx >= 0 && idx < controller.categories.length) {
+                      Get.to(() => HomeScreenStore(categoryId: controller.categories[idx].id, categoryName: controller.categories[idx].name));
                     }
                   },
                   child: Text(
@@ -984,7 +991,7 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Obx(() {
-            if (_homeCtrl.isLoading.value) {
+            if (controller.isLoading.value) {
               return const Center(child: CircularProgressIndicator());
             }
             return GridView.builder(
@@ -997,9 +1004,9 @@ class HomeScreen extends StatelessWidget {
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
               ),
-              itemCount: _homeCtrl.featuredProducts.length,
+              itemCount: controller.featuredProducts.length,
               itemBuilder: (context, index) {
-                final product = _homeCtrl.featuredProducts[index];
+                final product = controller.featuredProducts[index];
                     return GestureDetector(
                       onTap: () {
                         Navigator.push(
