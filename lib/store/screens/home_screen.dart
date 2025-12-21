@@ -405,12 +405,11 @@ class HomeScreen extends GetView<HomeController> {
                       },
                     ),
                     _buildDrawerItem(
-                      icon: SettingsService.to.isDarkMode.value ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                      title: SettingsService.to.isDarkMode.value ? 'light_mode'.tr : 'dark_mode'.tr,
+                      icon: SettingsService.to.themeModeOption.value == ThemeModeOption.dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                      title: SettingsService.to.themeModeOption.value == ThemeModeOption.dark ? 'light_mode'.tr : 'dark_mode'.tr,
                       onTap: () {
                         Navigator.pop(context);
-                        SettingsService.to.saveTheme(!SettingsService.to.isDarkMode.value);
-                        Get.changeThemeMode(SettingsService.to.themeMode);
+                        _showThemeSelectionDialog(context);
                       },
                     ),
                     _buildDrawerItem(
@@ -1330,6 +1329,82 @@ child: Builder(
         color: Colors.white,
         size: 20,
       ),
+    );
+  }
+
+  void _showThemeSelectionDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(
+            'اختيار المظهر',
+            style: GoogleFonts.almarai(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: Icon(Icons.brightness_auto),
+                title: Text(
+                  'تلقائي',
+                  style: GoogleFonts.almarai(),
+                ),
+                subtitle: Text(
+                  'يتبع إعدادات النظام',
+                  style: GoogleFonts.almarai(fontSize: 12),
+                ),
+                onTap: () {
+                  SettingsService.to.saveThemeMode(ThemeModeOption.system);
+                  Navigator.of(context).pop();
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.light_mode),
+                title: Text(
+                  'فاتح',
+                  style: GoogleFonts.almarai(),
+                ),
+                subtitle: Text(
+                  'المظهر الفاتح',
+                  style: GoogleFonts.almarai(fontSize: 12),
+                ),
+                onTap: () {
+                  SettingsService.to.saveThemeMode(ThemeModeOption.light);
+                  Navigator.of(context).pop();
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.dark_mode),
+                title: Text(
+                  'داكن',
+                  style: GoogleFonts.almarai(),
+                ),
+                subtitle: Text(
+                  'المظهر الداكن',
+                  style: GoogleFonts.almarai(fontSize: 12),
+                ),
+                onTap: () {
+                  SettingsService.to.saveThemeMode(ThemeModeOption.dark);
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(
+                'إلغاء',
+                style: GoogleFonts.almarai(),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
