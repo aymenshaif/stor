@@ -1,37 +1,19 @@
-import 'package:aymen/store/database/database_helper_merged.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
+// Entry point of the application
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'store/controllers/app_bindings.dart';
-import 'store/screens/home_screen.dart';
-import 'store/database/database_helper.dart';
-import 'store/database/export_data.dart';
-import 'store/localization/app_translations.dart';
-import 'store/services/settings_service.dart';
-import 'store/theme/app_theme.dart';
+import 'core/constants/app_theme.dart';
+import 'core/localization/changelocal.dart';
+import 'core/localization/translation.dart';
+import 'core/services/settings_service.dart';
+import 'routes.dart'; // استدعاء ملف المسارات
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitDown,
-    DeviceOrientation.portraitUp,
-  ]);
-
-  // Initialize SettingsService before runApp
+  
+  // تشغيل الخدمات (SharedPreferences) قبل تشغيل التطبيق
   await Get.putAsync(() => SettingsService().init());
 
-  final dbHelper = DatabaseHelper();
-  await dbHelper.addSampleProducts();
-  await dbHelper.addDefaultAdmin();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  await DataExporter.exportAllDataToJson();
-
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -39,26 +21,26 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // حقن كونترولر اللغة
+    LocaleController controller = Get.put(LocaleController());
+
     return GetMaterialApp(
-      initialBinding: AppBindings(),
-      title: "Store App",
+      title: 'Al-Adrisi Phone',
+      debugShowCheckedModeBanner: false,
+      
+      // --- Localization ---
+      translations: MyTranslation(),
+      locale: controller.language,
+      
+      // --- Theme ---
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: SettingsService.to.themeMode,
-      translations: AppTranslations(),
-      localizationsDelegates: const [
-        GlobalCupertinoLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
-      debugShowCheckedModeBanner: false,
-      supportedLocales: const [
-        Locale('en'),
-        Locale('ar'),
-      ],
-      locale: SettingsService.to.locale,
-      fallbackLocale: const Locale('ar'),
-      home: HomeScreen(),
+      themeMode: controller.settingsService.getThemeMode(), // الثيم المحفوظ
+      
+      // --- Routes & Middleware ---
+      // نلغي home: ونستخدم getPages بدلاً منها
+      initialRoute: "/", 
+      getPages: routes, 
     );
   }
 }
