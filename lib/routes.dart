@@ -1,6 +1,9 @@
+import 'package:aymen/view/screens/admin/manage_categories/admin_add_category_screen.dart';
 import 'package:aymen/view/screens/admin/manage_orders/admin_orders_screen.dart';
 import 'package:aymen/view/screens/admin/manage_products/admin_add_product_screen.dart';
 import 'package:aymen/view/screens/admin/manage_products/admin_products_screen.dart';
+import 'package:aymen/view/screens/items/items_screen.dart';
+import 'package:aymen/view/screens/orders/orders_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'core/constants/app_routes.dart';
@@ -80,6 +83,11 @@ List<GetPage<dynamic>>? routes = [
     page: () => const AdminAdsScreen()
   ),
 
+  GetPage(name: "/orders", page: () => const OrdersScreen()),
+
+  GetPage(name: "/items", page: () => const ItemsScreen()),
+
+  GetPage(name: AppRoutes.adminAddCategory, page: () => const AdminAddCategoryScreen()),
 
  GetPage(
   name: AppRoutes.adminOrders, 

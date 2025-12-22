@@ -1,7 +1,9 @@
+import 'package:aymen/view/widgets/custom_image_display.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../core/class/status_request.dart';
 import '../../../../core/constants/app_colors.dart';
+// import '../../widgets/custom_image_display.dart'; // استيراد الويدجت الموحدة
 import 'admin_categories_controller.dart';
 
 class AdminCategoriesScreen extends StatelessWidget {
@@ -12,16 +14,11 @@ class AdminCategoriesScreen extends StatelessWidget {
     Get.put(AdminCategoriesController());
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("إدارة الأقسام"),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text("إدارة الأقسام"), centerTitle: true),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primary,
         onPressed: () {
-          // فتح نافذة الإضافة
-          Get.find<AdminCategoriesController>().clearFields();
-          showAddEditDialog(context, isEdit: false);
+          Get.find<AdminCategoriesController>().goToAdd();
         },
         child: const Icon(Icons.add, color: Colors.white),
       ),
@@ -29,7 +26,7 @@ class AdminCategoriesScreen extends StatelessWidget {
         builder: (controller) => controller.statusRequest == StatusRequest.loading
             ? const Center(child: CircularProgressIndicator())
             : controller.categories.isEmpty
-                ? const Center(child: Text("لا توجد أقسام حالياً"))
+                ? const Center(child: Text("لا توجد أقسام"))
                 : ListView.builder(
                     padding: const EdgeInsets.all(10),
                     itemCount: controller.categories.length,
@@ -38,10 +35,12 @@ class AdminCategoriesScreen extends StatelessWidget {
                       return Card(
                         margin: const EdgeInsets.only(bottom: 10),
                         child: ListTile(
-                          leading: Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.1), borderRadius: BorderRadius.circular(10)),
-                            child: Image.asset(cat.image!, width: 40, errorBuilder: (c,o,s)=> const Icon(Icons.image)),
+                          // استخدام CustomImageDisplay
+                          leading: SizedBox(
+                            width: 60,
+                            height: 60,
+                            child: CustomImageDisplay(
+                                imagePath: cat.image!, fit: BoxFit.contain),
                           ),
                           title: Text(cat.nameAr!),
                           subtitle: Text(cat.nameEn!),
@@ -50,17 +49,14 @@ class AdminCategoriesScreen extends StatelessWidget {
                             children: [
                               IconButton(
                                 icon: const Icon(Icons.edit, color: Colors.blue),
-                                onPressed: () {
-                                  controller.fillFields(cat);
-                                  showAddEditDialog(context, isEdit: true, id: cat.id);
-                                },
+                                onPressed: () => controller.goToEdit(cat),
                               ),
                               IconButton(
                                 icon: const Icon(Icons.delete, color: Colors.red),
                                 onPressed: () {
-                                  Get.defaultDialog(
+                                   Get.defaultDialog(
                                     title: "حذف",
-                                    middleText: "هل أنت متأكد من حذف هذا القسم؟ سيتم حذف جميع المنتجات بداخله!",
+                                    middleText: "هل أنت متأكد من حذف القسم؟",
                                     textConfirm: "نعم",
                                     textCancel: "لا",
                                     confirmTextColor: Colors.white,
@@ -78,46 +74,6 @@ class AdminCategoriesScreen extends StatelessWidget {
                     },
                   ),
       ),
-    );
-  }
-
-  // نافذة الحوار للإضافة والتعديل
-  void showAddEditDialog(BuildContext context, {required bool isEdit, int? id}) {
-    final controller = Get.find<AdminCategoriesController>();
-    Get.defaultDialog(
-      title: isEdit ? "تعديل قسم" : "إضافة قسم جديد",
-      content: Column(
-        children: [
-          TextField(
-            controller: controller.nameArController,
-            decoration: const InputDecoration(labelText: "الاسم بالعربي", border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: controller.nameEnController,
-            decoration: const InputDecoration(labelText: "الاسم بالإنجليزي", border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: controller.imageController,
-            decoration: const InputDecoration(
-              labelText: "مسار الصورة (Asset Path)", 
-              hintText: "assets/images/store/mobile.png",
-              border: OutlineInputBorder()
-            ),
-          ),
-        ],
-      ),
-      textConfirm: "حفظ",
-      textCancel: "إلغاء",
-      confirmTextColor: Colors.white,
-      onConfirm: () {
-        if (isEdit) {
-          controller.editData(id!);
-        } else {
-          controller.addData();
-        }
-      },
     );
   }
 }

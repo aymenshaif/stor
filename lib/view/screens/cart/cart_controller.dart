@@ -15,6 +15,7 @@ class CartController extends GetxController {
   double priceOrders = 0.0;
   
   // حقول إتمام الطلب
+  TextEditingController? nameController; // جديد للاسم
   TextEditingController? addressController;
   TextEditingController? phoneController;
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -23,10 +24,14 @@ class CartController extends GetxController {
 
   @override
   void onInit() {
+    nameController = TextEditingController(); // تهيئة
     addressController = TextEditingController();
     phoneController = TextEditingController();
-    // ملء رقم الهاتف تلقائياً من البيانات المحفوظة لتسهيل الأمر على المستخدم
+    
+    // محاولة ملء البيانات تلقائياً من الذاكرة (لتسهيل الطلب)
+    nameController!.text = myServices.sharedPrefs.getString("username") ?? "";
     phoneController!.text = myServices.sharedPrefs.getString("phone") ?? "";
+    
     view();
     super.onInit();
   }
@@ -51,6 +56,7 @@ class CartController extends GetxController {
     priceOrders = 0.0;
 
     for (var item in response) {
+      // تصحيح الـ Casting
       CartModel model = CartModel.fromJson(item as Map<String, dynamic>);
       data.add(model);
       priceOrders += (model.price! * model.quantity!);
@@ -63,9 +69,10 @@ class CartController extends GetxController {
   delete(int id) async {
     await sqlDb.deleteData("DELETE FROM cart WHERE id = $id");
     view(); 
+    Get.rawSnackbar(message: "تم حذف المنتج من السلة");
   }
 
-  // --- دالة إتمام الطلب (Checkout) ---
+  // --- دالة إتمام الطلب (Checkout) المحدثة ---
   checkout() async {
     if (formKey.currentState!.validate()) {
       statusRequest = StatusRequest.loading;
@@ -74,20 +81,18 @@ class CartController extends GetxController {
       String userId = myServices.sharedPrefs.getString("id")!;
       
       // 1. تجهيز تفاصيل الطلب كنص (للمشرف)
-      // مثال: "ايفون (2), لابتوب (1)"
       String orderDetails = "";
       for (var item in data) {
         String name = Get.locale?.languageCode == "ar" ? item.productNameAr! : item.productNameEn!;
         orderDetails += "$name (${item.quantity}), ";
       }
 
-      // 2. إدخال الطلب في جدول orders
-      // الحالة الافتراضية: 'pending' (قيد الانتظار)
-      String date = DateTime.now().toString().substring(0, 16); // التاريخ والوقت
+      // 2. إدخال الطلب في جدول orders (مع الاسم والحالة 0)
+      String date = DateTime.now().toString().substring(0, 16); 
       
       int response = await sqlDb.insertData('''
-        INSERT INTO "orders" (user_id, total_price, address, phone, details, status, date)
-        VALUES ($userId, $priceOrders, '${addressController!.text}', '${phoneController!.text}', '$orderDetails', 'pending', '$date')
+        INSERT INTO "orders" (user_id, customer_name, total_price, address, phone, details, status, date)
+        VALUES ($userId, '${nameController!.text}', $priceOrders, '${addressController!.text}', '${phoneController!.text}', '$orderDetails', 0, '$date')
       ''');
 
       if (response > 0) {
@@ -100,11 +105,11 @@ class CartController extends GetxController {
         // إظهار رسالة نجاح والعودة للرئيسية
         Get.defaultDialog(
           title: "تم الطلب بنجاح",
-          middleText: "شكراً لثقتك بنا! سيتم التواصل معك قريباً لتوصيل الطلب.",
+          middleText: "شكراً لثقتك بنا! سيتم مراجعة طلبك من قبل المشرف.",
           confirmTextColor: Colors.white,
           onConfirm: () {
-            Get.back(); // إغلاق الديالوج
-            Get.offAllNamed(AppRoutes.home); // العودة للبداية وتصفير الذاكرة
+            Get.back(); 
+            Get.offAllNamed(AppRoutes.home);
           }
         );
       }
@@ -113,6 +118,7 @@ class CartController extends GetxController {
 
   @override
   void dispose() {
+    nameController!.dispose();
     addressController!.dispose();
     phoneController!.dispose();
     super.dispose();

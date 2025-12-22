@@ -112,6 +112,25 @@ class SettingsScreen extends StatelessWidget {
 
             const SizedBox(height: 10),
 
+            // زر طلباتي الجديد
+            Card(
+              elevation: 2,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              child: ListTile(
+                title: Text("my_orders".tr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                leading: const Icon(Icons.shopping_bag_outlined, color: AppColors.primary),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 15, color: Colors.grey),
+                onTap: () {
+                   Get.toNamed("/orders");
+                },
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+
+
+
             // 4. تسجيل الخروج
             Card(
               elevation: 2,

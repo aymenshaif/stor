@@ -7,6 +7,7 @@ class MyTranslation extends Translations {
         "ar": {
           // --- عام ---
           "app_name": "الإدريسي فون",
+          "new_arrivals": "وصل حديثاً",
           "choose_lang": "اختر اللغة",
           "dark_mode": "الوضع الداكن",
           "light_mode": "الوضع الفاتح",
@@ -27,6 +28,17 @@ class MyTranslation extends Translations {
           "welcome_back": "مرحباً بعودتك!",
           "dont_have_account": "ليس لديك حساب؟ ",
           "sign_in_msg": "سجل دخولك للمتابعة",
+
+
+          "my_orders": "طلباتي",
+          "no_orders": "لا يوجد طلبات سابقة",
+        
+          "order_number": "طلب رقم",
+          "order_type": "طريقة الدفع",
+          "status": "الحالة",
+          "pending_approval": "بانتظار الموافقة",
+          "preparing": "قيد التحضير",
+          "delivered": "تم التسليم / أرشيف",
           
           // --- المتجر (العميل) ---
           "home": "الرئيسية",
@@ -77,7 +89,17 @@ class MyTranslation extends Translations {
           "edit": "Edit",
           "search": "Search...",
           "loading": "Loading...",
-          
+          "new_arrivals": "New Arrivals",
+
+          "my_orders": "My Orders",
+          "no_orders": "No previous orders",
+          "order_number": "Order No",
+          "order_type": "Payment Type",
+          "status": "Status",
+          "pending_approval": "Pending Approval",
+          "preparing": "Preparing",
+          "delivered": "Delivered / Archived",
+
           // --- Auth ---
           "login": "Login",
           "signup": "Sign Up",

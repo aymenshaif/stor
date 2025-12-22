@@ -36,8 +36,10 @@ class Categories extends GetView<HomeControllerImp> {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
-        // يمكن إضافة منطق الفلترة حسب القسم هنا لاحقاً
-      },
+            Get.toNamed("/items", arguments: {
+                 "categoryModel": categoriesModel
+              });    
+          },
       child: Column(
         children: [
           Container(

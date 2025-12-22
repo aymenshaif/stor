@@ -1,6 +1,3 @@
-import 'package:aymen/view/screens/cart/cart_screen.dart';
-import 'package:aymen/view/screens/favorites/favorite_screen.dart';
-import 'package:aymen/view/screens/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/class/status_request.dart';
@@ -12,9 +9,11 @@ import '../../../data/models/category_model.dart';
 import '../../../data/models/product_model.dart';
 import '../../../data/models/ad_model.dart';
 
-// استيراد الشاشات
-import 'home_page.dart'; // الصفحة الرئيسية الحقيقية التي صممنا واجهتها
-import 'screen_placeholders.dart'; // الشاشات المؤقتة لباقي التبويبات
+// استيراد الشاشات الأربعة الرئيسية
+import 'home_page.dart'; 
+import '../favorites/favorite_screen.dart'; // تأكد أن المجلد اسمه favorites أو favorite حسب ما أنشأته
+import '../cart/cart_screen.dart';
+import '../settings/settings_screen.dart';
 
 abstract class HomeController extends GetxController {
   initialData();
@@ -45,9 +44,10 @@ class HomeControllerImp extends HomeController {
   List<ProductModel> listDataSearch = []; 
 
   // --- متغيرات شريط التنقل (Bottom Navigation) ---
-  int currentBodyIndex = 0;
+  // تم التعديل: currentPage ليتوافق مع HomeScreen
+  int currentPage = 0; 
   
-  // قائمة الصفحات (تم تحديث العنصر الأول ليكون HomePage)
+  // قائمة الصفحات
   List<Widget> listPage = [
     const HomePage(),                 
     const FavoriteScreen(), 
@@ -55,20 +55,12 @@ class HomeControllerImp extends HomeController {
     const SettingsScreen(),  
   ];
 
-  // قائمة عناوين الصفحات (للترجمة)
+  // قائمة عناوين الصفحات (للترجمة أو الاستخدام المستقبلي)
   List<String> titlebottomappbar = [
     "home",
     "favorites",
     "cart",
     "settings"
-  ];
-  
-  // قائمة الأيقونات
-  List<IconData> iconbottomappbar = [
-    Icons.home,
-    Icons.favorite_border,
-    Icons.shopping_cart_outlined,
-    Icons.settings,
   ];
 
   // ===========================================================================
@@ -85,36 +77,35 @@ class HomeControllerImp extends HomeController {
     statusRequest = StatusRequest.loading;
     update();
 
-    // --- (Data Seeding) ملء البيانات تلقائياً إذا كانت فارغة ---
+    // --- (Data Seeding) ملء البيانات تلقائياً للمطور ---
     await _seedDataIfEmpty(); 
     // --------------------------------------------------------
 
     // 1. جلب الأقسام
     var catsData = await sqlDb.readData("SELECT * FROM categories");
     
-    // 2. جلب المنتجات (المميزة للعرض في الرئيسية)
-    // يمكنك تغيير الشرط لعرض كل المنتجات إذا أردت
+    // 2. جلب المنتجات
     var prodsData = await sqlDb.readData("SELECT * FROM products"); 
     
     // 3. جلب الإعلانات
     var adsData = await sqlDb.readData("SELECT * FROM ads");
 
-    // تنظيف القوائم قبل التعبئة
+    // تنظيف القوائم
     categories.clear();
     products.clear();
     ads.clear();
 
-    // التحويل من Map (JSON) إلى Models
+    // التحويل (مع إصلاح الـ Casting)
     for (var item in catsData) {
-      categories.add(CategoryModel.fromJson(item));
+      categories.add(CategoryModel.fromJson(item as Map<String, dynamic>));
     }
     
     for (var item in prodsData) {
-      products.add(ProductModel.fromJson(item));
+      products.add(ProductModel.fromJson(item as Map<String, dynamic>));
     }
 
     for (var item in adsData) {
-      ads.add(AdModel.fromJson(item));
+      ads.add(AdModel.fromJson(item as Map<String, dynamic>));
     }
 
     statusRequest = StatusRequest.success;
@@ -141,7 +132,7 @@ class HomeControllerImp extends HomeController {
     statusRequest = StatusRequest.loading;
     update();
     
-    // البحث الجزئي (LIKE) في الاسم العربي أو الإنجليزي
+    // البحث في الاسم العربي أو الإنجليزي
     String query = '''
       SELECT * FROM products 
       WHERE name_ar LIKE '%${searchController!.text}%' 
@@ -152,7 +143,7 @@ class HomeControllerImp extends HomeController {
     
     listDataSearch.clear();
     for (var item in response) {
-      listDataSearch.add(ProductModel.fromJson(item));
+      listDataSearch.add(ProductModel.fromJson(item as Map<String, dynamic>));
     }
     
     statusRequest = StatusRequest.success;
@@ -164,7 +155,7 @@ class HomeControllerImp extends HomeController {
   // ===========================================================================
   @override
   changePage(int i) {
-    currentBodyIndex = i;
+    currentPage = i;
     update();
   }
 
@@ -182,53 +173,49 @@ class HomeControllerImp extends HomeController {
   }
 
   // ===========================================================================
-  // 4. DATA SEEDING (خاص بالمطور - لتعبئة البيانات تلقائياً)
+  // 4. DATA SEEDING (تعبئة بيانات افتراضية عند أول تشغيل)
   // ===========================================================================
   _seedDataIfEmpty() async {
-    // نتحقق من جدول الأقسام، إذا كان فارغاً نعتبر أن التطبيق جديد
+    // نتحقق من جدول الأقسام
     List<Map> checkCats = await sqlDb.readData("SELECT * FROM categories");
     
     if (checkCats.isEmpty) {
-      print("Starting Data Seeding..."); // لطباعة رسالة في الكونسول للمتابعة
+      print("--- Starting Data Seeding ---"); 
       
       // 1. إضافة أقسام
       await sqlDb.insertData("INSERT INTO categories (name_ar, name_en, image) VALUES ('هواتف', 'Phones', '${AppImages.mobile}')");
       await sqlDb.insertData("INSERT INTO categories (name_ar, name_en, image) VALUES ('لابتوبات', 'Laptops', '${AppImages.laptop}')");
       await sqlDb.insertData("INSERT INTO categories (name_ar, name_en, image) VALUES ('سماعات', 'Headsets', '${AppImages.headset}')");
 
-      // الحصول على الـ IDs الجديدة لربط المنتجات بها
+      // الحصول على الـ IDs الجديدة
       List<Map> cats = await sqlDb.readData("SELECT * FROM categories");
       int phoneId = cats[0]['id'];
       int laptopId = cats[1]['id'];
       int headsetId = cats[2]['id'];
 
-      // 2. إضافة منتجات (Phones)
+      // 2. إضافة منتجات
       await sqlDb.insertData('''
         INSERT INTO products (cat_id, name_ar, name_en, description_ar, description_en, image, price, is_featured, is_discount, discount_price) 
-        VALUES ($phoneId, 'ايفون 14 برو', 'iPhone 14 Pro', 'أحدث هاتف من ابل مع كاميرا قوية وشاشة رائعة.', 'The latest Apple phone with powerful camera.', '${AppImages.mobile}', 999.99, 1, 0, 0)
+        VALUES ($phoneId, 'ايفون 14 برو', 'iPhone 14 Pro', 'أحدث هاتف من ابل مع كاميرا قوية وشاشة رائعة.', 'The latest Apple phone.', '${AppImages.mobile}', 999.99, 1, 0, 0)
       ''');
        await sqlDb.insertData('''
         INSERT INTO products (cat_id, name_ar, name_en, description_ar, description_en, image, price, is_featured, is_discount, discount_price) 
-        VALUES ($phoneId, 'سامسونج جالاكسي S23', 'Samsung S23', 'هاتف بنظام أندرويد قوي وسريع.', 'Powerful Android phone.', '${AppImages.mobile}', 850.00, 0, 1, 800.00)
+        VALUES ($phoneId, 'سامسونج S23', 'Samsung S23', 'هاتف بنظام أندرويد قوي وسريع.', 'Powerful Android phone.', '${AppImages.mobile}', 850.00, 0, 1, 800.00)
       ''');
-
-      // 3. إضافة منتجات (Laptops)
       await sqlDb.insertData('''
         INSERT INTO products (cat_id, name_ar, name_en, description_ar, description_en, image, price, is_featured, is_discount, discount_price) 
-        VALUES ($laptopId, 'ماك بوك برو', 'MacBook Pro', 'لابتوب قوي للمطورين والمصممين.', 'Powerful laptop for devs.', '${AppImages.laptop}', 2500.00, 1, 0, 0)
+        VALUES ($laptopId, 'ماك بوك برو', 'MacBook Pro', 'لابتوب للمحترفين.', 'Pro Laptop.', '${AppImages.laptop}', 2500.00, 1, 0, 0)
       ''');
-
-      // 4. إضافة منتجات (Headsets)
       await sqlDb.insertData('''
         INSERT INTO products (cat_id, name_ar, name_en, description_ar, description_en, image, price, is_featured, is_discount, discount_price) 
-        VALUES ($headsetId, 'سماعة بلوتوث', 'Bluetooth Headset', 'سماعة عالية الجودة وعازلة للضوضاء.', 'High quality noise cancelling headset.', '${AppImages.headset}', 150.00, 0, 0, 0)
+        VALUES ($headsetId, 'سماعة سوني', 'Sony Headset', 'سماعة عازلة للضوضاء.', 'Noise cancelling.', '${AppImages.headset}', 150.00, 0, 0, 0)
       ''');
 
-      // 5. إضافة إعلانات (Ads)
-      await sqlDb.insertData("INSERT INTO ads (title, description, image) VALUES ('خصم كبير', 'خصم 50% على الايفون بمناسبة الافتتاح', '${AppImages.saleTag}')");
-      await sqlDb.insertData("INSERT INTO ads (title, description, image) VALUES ('توصيل مجاني', 'اطلب الآن واحصل على توصيل مجاني لجميع المحافظات', '${AppImages.deliveryTruck}')");
+      // 3. إضافة إعلانات
+      await sqlDb.insertData("INSERT INTO ads (title, description, image) VALUES ('عروض الصيف', 'خصومات تصل إلى 50%', '${AppImages.saleTag}')");
+      await sqlDb.insertData("INSERT INTO ads (title, description, image) VALUES ('توصيل سريع', 'خدمة توصيل مميزة', '${AppImages.deliveryTruck}')");
       
-      print("Data Seeding Completed Successfully!");
+      print("--- Data Seeding Completed ---");
     }
   }
 }

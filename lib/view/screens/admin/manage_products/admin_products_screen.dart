@@ -1,3 +1,4 @@
+import 'package:aymen/view/widgets/custom_image_display.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../core/class/status_request.dart';
@@ -34,25 +35,23 @@ class AdminProductsScreen extends StatelessWidget {
                         elevation: 3,
                         margin: const EdgeInsets.only(bottom: 10),
                         child: ListTile(
-                          // صورة المنتج
-                          leading: Container(
+                          // --- استبدال الصورة هنا ---
+                          leading: SizedBox(
                             width: 60,
                             height: 60,
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              color: Colors.grey[100], 
-                              borderRadius: BorderRadius.circular(5)
+                            child: CustomImageDisplay(
+                              imagePath: prod.image!,
+                              fit: BoxFit.cover,
                             ),
-                            child: Image.asset(prod.image!, fit: BoxFit.contain, errorBuilder: (c,o,s)=>const Icon(Icons.error)),
                           ),
+                          // -------------------------
                           
-                          // الاسم والسعر
                           title: Text(Get.locale?.languageCode == 'ar' ? prod.nameAr! : prod.nameEn!, 
                                       style: const TextStyle(fontWeight: FontWeight.bold)),
                           subtitle: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text("${prod.price} ${'currency'.tr}", 
+                              Text("${prod.price} ر.ي", 
                                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
                               if(prod.isFeatured == 1) 
                                 Container(
@@ -62,8 +61,6 @@ class AdminProductsScreen extends StatelessWidget {
                                 )
                             ],
                           ),
-                          
-                          // أزرار التحكم
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [

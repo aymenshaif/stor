@@ -18,5 +18,6 @@ class AppRoutes {
   static const String adminAds = "/adminAds";
   static const String adminOrders = "/adminOrders";
   static const String adminAddProduct = "/adminAddProduct";
+  static const String adminAddCategory = "/adminAddCategory";
 
 }

@@ -1,5 +1,7 @@
+import 'dart:io'; // مهم للتعامل مع الملفات
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart'; // المكتبة الجديدة
 import '../../../../core/class/status_request.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../data/database/sqldb.dart';
@@ -10,28 +12,29 @@ class AdminProductsController extends GetxController {
   SqlDb sqlDb = SqlDb();
   StatusRequest statusRequest = StatusRequest.none;
 
-  // القوائم
   List<ProductModel> products = [];
   List<CategoryModel> categories = [];
-  
-  // للتحكم في القائمة المنسدلة (Dropdown)
   List<DropdownMenuItem<int>> dropdownList = [];
-  int? selectedCatId; 
-
-  // متحكمات الحقول (Form Controllers)
-  GlobalKey<FormState> formKey = GlobalKey<FormState>();
   
+  // متغيرات الفورم
+  GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController nameAr = TextEditingController();
   TextEditingController nameEn = TextEditingController();
   TextEditingController descAr = TextEditingController();
   TextEditingController descEn = TextEditingController();
   TextEditingController price = TextEditingController();
   TextEditingController discountPrice = TextEditingController();
-  TextEditingController image = TextEditingController();
+  
+  // لاحظ: لم نعد بحاجة لـ imageController لأننا سنستخدم File
+  // TextEditingController image = TextEditingController(); 
 
-  // Checkboxes
+  int? selectedCatId; 
   bool isFeatured = false;
   bool isDiscount = false;
+
+  // --- متغيرات الصورة الجديدة ---
+  File? file; // لحفظ الملف المختار
+  String? currentImageUrl; // لحفظ رابط الصورة القديم في حالة التعديل
 
   @override
   void onInit() {
@@ -39,48 +42,55 @@ class AdminProductsController extends GetxController {
     super.onInit();
   }
 
-  // 1. جلب البيانات (الأقسام + المنتجات)
+  // دالة اختيار الصورة
+  chooseImage() async {
+    final ImagePicker picker = ImagePicker();
+    // اختيار صورة من المعرض
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+    
+    if (image != null) {
+      file = File(image.path); // تحويلها لملف
+      update(); // تحديث الشاشة لعرض الصورة المختارة
+    }
+  }
+
   getData() async {
     statusRequest = StatusRequest.loading;
     update();
 
-    // أ) جلب الأقسام لتجهيز الـ Dropdown
     var catData = await sqlDb.readData("SELECT * FROM categories");
     categories.clear();
     dropdownList.clear();
     for (var item in catData) {
-      CategoryModel cat = CategoryModel.fromJson(item);
+      CategoryModel cat = CategoryModel.fromJson(item as Map<String, dynamic>); // تصحيح
       categories.add(cat);
-      // تجهيز عنصر القائمة المنسدلة
       dropdownList.add(DropdownMenuItem(
         value: cat.id,
         child: Text("${cat.nameAr} / ${cat.nameEn}"),
       ));
     }
 
-    // ب) جلب المنتجات
     var prodData = await sqlDb.readData("SELECT * FROM products");
     products.clear();
     for (var item in prodData) {
-      products.add(ProductModel.fromJson(item));
+      products.add(ProductModel.fromJson(item as Map<String, dynamic>)); // تصحيح
     }
 
     statusRequest = StatusRequest.success;
     update();
   }
 
-  // 2. إضافة منتج جديد
   addData() async {
     if (formKey.currentState!.validate()) {
-      if (selectedCatId == null) {
-        Get.snackbar("تنبيه", "يرجى اختيار القسم");
-        return;
-      }
+      if (selectedCatId == null) return Get.snackbar("تنبيه", "اختر القسم");
+      if (file == null) return Get.snackbar("تنبيه", "يرجى اختيار صورة للمنتج");
 
       statusRequest = StatusRequest.loading;
       update();
 
-      String img = image.text.isEmpty ? "assets/images/store/mobile.png" : image.text;
+      // مسار الصورة هو مسار الملف في الهاتف
+      String imgPath = file!.path; 
+      
       int feat = isFeatured ? 1 : 0;
       int disc = isDiscount ? 1 : 0;
       double pr = double.parse(price.text);
@@ -88,22 +98,23 @@ class AdminProductsController extends GetxController {
 
       await sqlDb.insertData('''
         INSERT INTO products (cat_id, name_ar, name_en, description_ar, description_en, image, price, is_discount, discount_price, is_featured)
-        VALUES ($selectedCatId, '${nameAr.text}', '${nameEn.text}', '${descAr.text}', '${descEn.text}', '$img', $pr, $disc, $discPr, $feat)
+        VALUES ($selectedCatId, '${nameAr.text}', '${nameEn.text}', '${descAr.text}', '${descEn.text}', '$imgPath', $pr, $disc, $discPr, $feat)
       ''');
 
       getData();
-      Get.back(); // إغلاق الصفحة
-      Get.snackbar("نجاح", "تم إضافة المنتج بنجاح");
+      Get.back();
+      Get.snackbar("نجاح", "تم إضافة المنتج");
     }
   }
 
-  // 3. تعديل منتج
   editData(int id) async {
     if (formKey.currentState!.validate()) {
       statusRequest = StatusRequest.loading;
       update();
 
-      String img = image.text;
+      // إذا اختار ملف جديد نأخذ مساره، وإلا نستخدم القديم
+      String imgPath = file != null ? file!.path : currentImageUrl!;
+
       int feat = isFeatured ? 1 : 0;
       int disc = isDiscount ? 1 : 0;
       double pr = double.parse(price.text);
@@ -116,7 +127,7 @@ class AdminProductsController extends GetxController {
             name_en = '${nameEn.text}',
             description_ar = '${descAr.text}',
             description_en = '${descEn.text}',
-            image = '$img',
+            image = '$imgPath',
             price = $pr,
             is_discount = $disc,
             discount_price = $discPr,
@@ -126,31 +137,31 @@ class AdminProductsController extends GetxController {
 
       getData();
       Get.back();
-      Get.snackbar("نجاح", "تم تعديل المنتج بنجاح");
+      Get.snackbar("نجاح", "تم تعديل المنتج");
     }
   }
-
-  // 4. حذف منتج
+  
   deleteData(int id) async {
     await sqlDb.deleteData("DELETE FROM products WHERE id = $id");
     getData();
   }
 
-  // 5. الانتقال لصفحة الإضافة
   goToAdd() {
     clearFields();
-    Get.toNamed(AppRoutes.adminAddProduct); // سنعرف هذا المسار
+    Get.toNamed(AppRoutes.adminAddProduct);
   }
 
-  // 6. الانتقال لصفحة التعديل (مع ملء البيانات)
   goToEdit(ProductModel model) {
     nameAr.text = model.nameAr!;
     nameEn.text = model.nameEn!;
     descAr.text = model.descriptionAr!;
     descEn.text = model.descriptionEn!;
     price.text = model.price.toString();
-    image.text = model.image!;
     
+    // حفظ الصورة القديمة
+    currentImageUrl = model.image!;
+    file = null; // تصفير الملف الجديد
+
     isFeatured = model.isFeatured == 1;
     isDiscount = model.isDiscount == 1;
     if(model.isDiscount == 1) {
@@ -158,12 +169,9 @@ class AdminProductsController extends GetxController {
     }
     
     selectedCatId = model.catId;
-    
-    // تمرير الموديل للصفحة القادمة لنعرف أننا في وضع تعديل
     Get.toNamed(AppRoutes.adminAddProduct, arguments: {"product": model});
   }
 
-  // تنظيف الحقول
   clearFields() {
     nameAr.clear();
     nameEn.clear();
@@ -171,25 +179,14 @@ class AdminProductsController extends GetxController {
     descEn.clear();
     price.clear();
     discountPrice.clear();
-    image.clear();
+    file = null; // تصفير الصورة
+    currentImageUrl = null;
     selectedCatId = null;
     isFeatured = false;
     isDiscount = false;
   }
-
-  // تحديث حالة الـ Checkbox
-  changeFeatured(bool val) {
-    isFeatured = val;
-    update();
-  }
   
-  changeDiscount(bool val) {
-    isDiscount = val;
-    update();
-  }
-
-  changeCat(int? val) {
-    selectedCatId = val;
-    update();
-  }
+  changeFeatured(bool val) { isFeatured = val; update(); }
+  changeDiscount(bool val) { isDiscount = val; update(); }
+  changeCat(int? val) { selectedCatId = val; update(); }
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../screens/cart/cart_controller.dart';
-import '../auth/customtextformauth.dart'; // سنعيد استخدام حقل النص الجميل الذي صممناه سابقاً
+import '../auth/customtextformauth.dart'; 
 
 class CheckoutBottomSheet extends GetView<CartController> {
   const CheckoutBottomSheet({Key? key}) : super(key: key);
@@ -11,7 +11,7 @@ class CheckoutBottomSheet extends GetView<CartController> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(20),
-      height: Get.height * 0.55, // تأخذ نصف الشاشة تقريباً
+      height: Get.height * 0.65, // زدنا الارتفاع قليلاً ليناسب الحقل الجديد
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
@@ -28,7 +28,7 @@ class CheckoutBottomSheet extends GetView<CartController> {
                   const Icon(Icons.payment, color: AppColors.primary),
                   const SizedBox(width: 10),
                   Text(
-                    "delivery_info".tr, // "بيانات التوصيل"
+                    "delivery_info".tr, 
                     style: const TextStyle(
                         fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primary),
                   ),
@@ -36,30 +36,43 @@ class CheckoutBottomSheet extends GetView<CartController> {
               ),
               const SizedBox(height: 20),
 
-              // حقل العنوان
+              // 1. حقل الاسم (جديد)
               CustomTextFormAuth(
-                hinttext: "ادخل عنوان التوصيل بالتفصيل",
-                labeltext: "address".tr,
-                iconData: Icons.location_on_outlined,
-                mycontroller: controller.addressController,
+                hinttext: "الاسم الكامل",
+                labeltext: "الاسم",
+                iconData: Icons.person_outline,
+                mycontroller: controller.nameController!, // ربطنا بالكونترولر
                 valid: (val) {
-                  if (val!.isEmpty) return "يرجى إدخال العنوان";
+                  if (val!.isEmpty) return "يرجى إدخال الاسم";
                   return null;
                 },
                 isNumber: false,
               ),
 
-              // حقل الهاتف
+              // 2. حقل الهاتف
               CustomTextFormAuth(
-                hinttext: "رقم للتواصل عند الاستلام",
+                hinttext: "رقم للتواصل (يفضل واتساب)",
                 labeltext: "phone".tr,
                 iconData: Icons.phone_android_outlined,
-                mycontroller: controller.phoneController,
+                mycontroller: controller.phoneController!,
                 valid: (val) {
                   if (val!.isEmpty) return "يرجى إدخال رقم الهاتف";
                   return null;
                 },
                 isNumber: true,
+              ),
+
+              // 3. حقل العنوان
+              CustomTextFormAuth(
+                hinttext: "ادخل عنوان التوصيل بالتفصيل",
+                labeltext: "address".tr,
+                iconData: Icons.location_on_outlined,
+                mycontroller: controller.addressController!,
+                valid: (val) {
+                  if (val!.isEmpty) return "يرجى إدخال العنوان";
+                  return null;
+                },
+                isNumber: false,
               ),
 
               const SizedBox(height: 10),
@@ -77,7 +90,7 @@ class CheckoutBottomSheet extends GetView<CartController> {
                     Image.asset("assets/images/img_static/003-cash-on-delivery.png", width: 40),
                     const SizedBox(width: 10),
                     Text(
-                      "cash_on_delivery".tr, // "الدفع عند الاستلام"
+                      "cash_on_delivery".tr, 
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     )
                   ],
@@ -94,11 +107,11 @@ class CheckoutBottomSheet extends GetView<CartController> {
                     controller.checkout();
                   },
                   color: AppColors.secondary,
-                  textColor: Colors.black, // النص أسود على خلفية صفراء
+                  textColor: Colors.black, 
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                   child: Text(
-                    "confirm_order".tr, // "تأكيد الطلب"
+                    "confirm_order".tr, 
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                 ),
